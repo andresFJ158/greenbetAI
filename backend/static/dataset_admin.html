@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBetAI | Dataset Admin Lite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Orbitron:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0A0E0C;
+            color: #E2E8F0;
+            font-family: 'Inter', sans-serif;
+        }
+        .font-display { font-family: 'Orbitron', sans-serif; }
+        .greenbet-primary { color: #00E05A; }
+        .bg-greenbet { background-color: #00E05A; }
+        .border-greenbet { border-color: #00E05A; }
+        .bg-surface { background-color: #111515; }
+        .bg-elevated { background-color: #1A1E1C; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0A0E0C; }
+        ::-webkit-scrollbar-thumb { background: #1A1E1C; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00E05A; }
+    </style>
+</head>
+<body class="p-8 max-w-6xl mx-auto">
+    <header class="flex justify-between items-center mb-12">
+        <div>
+            <h1 class="text-3xl font-display greenbet-primary tracking-tighter">GREENBET<span class="text-white">AI</span></h1>
+            <p class="text-[10px] uppercase tracking-[0.4em] text-slate-500 font-bold">Dataset Management Protocol</p>
+        </div>
+        <div class="px-4 py-2 bg-greenbet/10 border border-greenbet/30 rounded-full">
+            <span class="text-[10px] font-black greenbet-primary tracking-widest uppercase">System Online</span>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Panel Izquierdo: Ligas -->
+        <div class="space-y-6">
+            <section class="bg-surface border border-slate-800 p-6 rounded-2xl shadow-xl">
+                <h3 class="text-sm font-black uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-greenbet rounded-full"></span> Gestionar Ligas
+                </h3>
+                <form id="leagueForm" class="space-y-3">
+                    <input type="text" id="lCode" placeholder="Código (ej: PL)" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet transition-all" required>
+                    <input type="text" id="lName" placeholder="Nombre (ej: Premier League)" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet transition-all" required>
+                    <input type="text" id="lCountry" placeholder="País" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet transition-all">
+                    <button type="submit" class="w-full bg-greenbet text-black font-black text-[10px] py-3 rounded-lg hover:opacity-90 transition-all uppercase tracking-widest">Crear Liga</button>
+                </form>
+            </section>
+
+            <section class="bg-surface border border-slate-800 p-6 rounded-2xl shadow-xl">
+                <h3 class="text-sm font-black uppercase tracking-widest mb-4">Ligas Activas</h3>
+                <div id="leaguesList" class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                    <p class="text-[10px] text-slate-600 italic">Cargando...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Panel Central/Derecho: Ingesta -->
+        <div class="lg:col-span-2 space-y-6">
+            <section class="bg-surface border border-slate-800 p-8 rounded-2xl shadow-xl">
+                <h3 class="text-sm font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-indigo-500 rounded-full"></span> Ingesta Masiva CSV
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Seleccionar Liga</label>
+                        <select id="csvLeague" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet appearance-none cursor-pointer">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Temporada (Opcional)</label>
+                        <input type="text" id="csvSeason" placeholder="ej: 2023-24" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet">
+                    </div>
+                </div>
+
+                <div class="relative group mb-6">
+                    <input type="file" id="csvFile" accept=".csv" class="hidden">
+                    <label for="csvFile" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-800 group-hover:border-greenbet p-12 rounded-2xl cursor-pointer transition-all bg-[#0A0E0C]/50 group-hover:bg-greenbet/5">
+                        <span id="fileName" class="text-xs font-bold text-slate-400 group-hover:text-greenbet">SELECCIONAR ARCHIVO .CSV</span>
+                        <span class="text-[9px] text-slate-600 mt-2">Formato football-datasets.com (Date, HomeTeam, AwayTeam...)</span>
+                    </label>
+                </div>
+
+                <button id="uploadBtn" class="w-full bg-white text-black font-black text-xs py-4 rounded-xl hover:bg-greenbet transition-all uppercase tracking-[0.2em] shadow-lg">Iniciar Procesamiento</button>
+            </section>
+
+            <!-- Consola de Telemetría -->
+            <section class="bg-black border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <div class="bg-elevated px-6 py-3 border-b border-slate-800 flex justify-between items-center">
+                    <span class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500">System Logs</span>
+                    <button onclick="document.getElementById('console').innerHTML=''" class="text-[9px] text-slate-700 hover:text-slate-500 uppercase font-bold">Limpiar</button>
+                </div>
+                <div id="console" class="p-6 h-48 overflow-y-auto font-mono text-[10px] space-y-2 scrollbar-thin">
+                    <div class="text-slate-600">> Awaiting system commands...</div>
+                </div>
+            </section>
+
+            <!-- Añadir Partido Manual -->
+            <section class="bg-surface border border-slate-800 p-8 rounded-2xl shadow-xl">
+                <h3 class="text-sm font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-yellow-500 rounded-full"></span> Añadir Partido Manual (Próximo)
+                </h3>
+                <form id="manualMatchForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold text-slate-500 uppercase">Liga</label>
+                        <select id="mMatchLeague" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet"></select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold text-slate-500 uppercase">Local</label>
+                        <input type="text" id="mHome" placeholder="Home Team" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold text-slate-500 uppercase">Visitante</label>
+                        <input type="text" id="mAway" placeholder="Away Team" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold text-slate-500 uppercase">Fecha y Hora</label>
+                        <input type="datetime-local" id="mDate" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-bold text-slate-500 uppercase">Temporada</label>
+                        <input type="text" id="mSeason" placeholder="ej: 2024" class="w-full bg-[#0A0E0C] border border-slate-800 rounded-lg p-3 text-xs focus:outline-none focus:border-greenbet">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-greenbet text-black font-black text-[10px] py-3.5 rounded-lg hover:opacity-90 transition-all uppercase tracking-widest">Crear Partido</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/dataset';
+
+        async function fetchLeagues() {
+            try {
+                const res = await fetch(`${API_BASE}/leagues-list`);
+                const data = await res.json();
+                const list = document.getElementById('leaguesList');
+                const select = document.getElementById('csvLeague');
+                const mSelect = document.getElementById('mMatchLeague');
+                
+                list.innerHTML = '';
+                select.innerHTML = '<option value="">-- Seleccionar --</option>';
+                mSelect.innerHTML = '<option value="">-- Seleccionar --</option>';
+
+                data.leagues.forEach(l => {
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center p-3 bg-elevated/50 border border-slate-800 rounded-lg';
+                    div.innerHTML = `
+                        <div>
+                            <div class="text-[10px] font-black">${l.name}</div>
+                            <div class="text-[9px] text-slate-600 font-mono">${l.code}</div>
+                        </div>
+                        <div class="w-1.5 h-1.5 rounded-full ${l.is_active ? 'bg-greenbet shadow-[0_0_8px_#00E05A]' : 'bg-slate-700'}"></div>
+                    `;
+                    list.appendChild(div);
+
+                    const opt = document.createElement('option');
+                    opt.value = l.code;
+                    opt.textContent = `${l.name} (${l.code})`;
+                    select.appendChild(opt.cloneNode(true));
+                    mSelect.appendChild(opt);
+                });
+            } catch (err) {
+                log(`Error cargando ligas: ${err.message}`, 'error');
+            }
+        }
+
+        function log(msg, type = 'info') {
+            const con = document.getElementById('console');
+            const entry = document.createElement('div');
+            const color = type === 'error' ? 'text-red-400' : type === 'success' ? 'greenbet-primary' : 'text-slate-400';
+            entry.innerHTML = `<span class="text-slate-700">[${new Date().toLocaleTimeString()}]</span> <span class="${color}">${msg}</span>`;
+            con.appendChild(entry);
+            con.scrollTop = con.scrollHeight;
+        }
+
+        document.getElementById('leagueForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {
+                code: document.getElementById('lCode').value,
+                name: document.getElementById('lName').value,
+                country: document.getElementById('lCountry').value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/leagues`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    log(`Liga ${payload.code} creada correctamente`, 'success');
+                    fetchLeagues();
+                    e.target.reset();
+                } else {
+                    log(`Error: ${res.statusText}`, 'error');
+                }
+            } catch (err) {
+                log(`Error de red: ${err.message}`, 'error');
+            }
+        };
+
+        document.getElementById('manualMatchForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {
+                league_code: document.getElementById('mMatchLeague').value,
+                home_team_name: document.getElementById('mHome').value,
+                away_team_name: document.getElementById('mAway').value,
+                match_date: document.getElementById('mDate').value,
+                season: document.getElementById('mSeason').value
+            };
+
+            if (!payload.league_code || !payload.home_team_name || !payload.away_team_name || !payload.match_date) {
+                log('Completa todos los campos obligatorios', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/match`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    log(`Partido ${payload.home_team_name} vs ${payload.away_team_name} creado.`, 'success');
+                    e.target.reset();
+                } else {
+                    const err = await res.json();
+                    log(`Error: ${err.detail}`, 'error');
+                }
+            } catch (err) {
+                log(`Error de red: ${err.message}`, 'error');
+            }
+        };
+
+        document.getElementById('csvFile').onchange = (e) => {
+            const file = e.target.files[0];
+            document.getElementById('fileName').textContent = file ? file.name.toUpperCase() : 'SELECCIONAR ARCHIVO .CSV';
+        };
+
+        document.getElementById('uploadBtn').onclick = async () => {
+            const file = document.getElementById('csvFile').files[0];
+            const league = document.getElementById('csvLeague').value;
+            const season = document.getElementById('csvSeason').value;
+
+            if (!file || !league) {
+                log('Selecciona un archivo y una liga', 'error');
+                return;
+            }
+
+            log(`Iniciando subida de CSV para liga ${league}...`);
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch(`${API_BASE}/ingest/csv?league_code=${league}&season=${season}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    log(`✅ Procesamiento completado: ${data.processed} partidos sincronizados.`, 'success');
+                } else {
+                    log('Error en el servidor al procesar el CSV', 'error');
+                }
+            } catch (err) {
+                log(`Error de red: ${err.message}`, 'error');
+            }
+        };
+
+        fetchLeagues();
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: greenbet_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: greenbet
+      POSTGRES_PASSWORD: pwd
+      POSTGRES_DB: greenbet_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - greenbet_pgdata_v2:/var/lib/postgresql/data
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/init.sql
+
+  redis:
+    image: redis:7-alpine
+    container_name: greenbet_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - greenbet_redisdata_v2:/data
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: greenbet_api
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend:/app
+      - ml_models:/app/ml_models
+
+  ml-engine:
+    build:
+      context: ./ml-engine
+      dockerfile: Dockerfile
+    container_name: greenbet_ml_engine
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - API_BASE_URL=http://api:8000
+    depends_on:
+      - api
+    volumes:
+      - ./ml-engine:/app
+      - ml_models:/app/ml_models
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: greenbet_frontend
+    restart: always
+    ports:
+      - "3001:3000"
+    env_file:
+      - .env
+    depends_on:
+      - api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  greenbet_pgdata_v2:
+  greenbet_redisdata_v2:
+  ml_models:

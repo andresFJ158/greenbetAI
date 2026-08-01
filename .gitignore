@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js
+.next/
+dist/
+build/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+
+# Project files to ignore
+libertadores_sudamericana_2010_2026.csv
+scripts/
+test_bundle.py
+third_party/    

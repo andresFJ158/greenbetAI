@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Verdes GreenBetAI */
+  --greenbet-primary: #00E05A;        /* Verde neón principal */
+  --greenbet-secondary: #00B341;      /* Verde oscuro */
+  --greenbet-dark: #1B1F16;           /* Verde profundo */
+
+  /* Fondos y neutrales */
+  --bg-base: #0A0E0C;                 /* Negro casi puro */
+  --bg-surface: #111515;              /* Superficie primaria */
+  --bg-elevated: #1A1E1C;             /* Elevated surface */
+  --bg-muted: #202622;                /* Muted background */
+
+  /* Bordes y grises */
+  --border-subtle: rgba(0, 224, 90, 0.08);
+  --border-default: rgba(0, 224, 90, 0.15);
+  --border-strong: rgba(0, 224, 90, 0.30);
+
+  /* Texto */
+  --text-primary: #FFFFFF;            /* Blanco puro */
+  --text-secondary: #B0B8B0;          /* Gris cálido */
+  --text-tertiary: #5A6260;           /* Gris oscuro */
+  --text-disabled: #3A4238;
+
+  /* Estados funcionales */
+  --color-success: #00E05A;           /* Verde neón (mismo que primary) */
+  --color-warning: #FFB300;           /* Amber (para contraste) */
+  --color-danger: #FF5252;            /* Rojo (para alertas) */
+  --color-info: #00E0FF;              /* Cyan (para información extra) */
+
+  /* Variaciones de color */
+  --success-dim: rgba(0, 224, 90, 0.08);
+  --success-mid: rgba(0, 224, 90, 0.15);
+  --success-bright: rgba(0, 224, 90, 0.25);
+  --warning-dim: rgba(255, 179, 0, 0.08);
+  --danger-dim: rgba(255, 82, 82, 0.08);
+  --info-dim: rgba(0, 224, 255, 0.08);
+}
+
+* {
+  @apply border-border-default;
+}
+
+html {
+  @apply scroll-smooth;
+}
+
+body {
+  @apply bg-bg-base text-text-primary font-body antialiased;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(0, 224, 90, 0.02) 0%, transparent 100%),
+    linear-gradient(rgba(0, 224, 90, 0.01) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 224, 90, 0.01) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: 'Orbitron', monospace;
+  @apply uppercase tracking-wider text-greenbet-primary;
+}
+
+p {
+  @apply text-text-secondary;
+}
+
+/* Glow effect — marca registrada de GreenBetAI */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(0, 224, 90, 0.3), inset 0 0 20px rgba(0, 224, 90, 0.05);
+}
+
+.glow-hover:hover {
+  box-shadow: 0 0 30px rgba(0, 224, 90, 0.4), inset 0 0 20px rgba(0, 224, 90, 0.08);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Transiciones */
+.transition-fast { transition: all 0.15s ease; }
+.transition-default { transition: all 0.25s ease; }
+.transition-slow { transition: all 0.4s ease; }
+
+/* Animaciones personalizadas */
+@keyframes glow-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(0, 224, 90, 0.3), inset 0 0 20px rgba(0, 224, 90, 0.05);
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(0, 224, 90, 0.5), inset 0 0 20px rgba(0, 224, 90, 0.12);
+  }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scan-line {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease;
+}
+
+.animate-scan {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-scan::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--greenbet-primary), transparent);
+  animation: scan-line 2s infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 224, 90, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 224, 90, 0.5);
+}
